@@ -24,16 +24,12 @@ An intelligent chatbot that answers computational queries across Olist's 9 relat
 ## 📋 Prerequisites
 
 - Python 3.8 or higher
-- Gemini API key (free from Google AI Studio)
-- Olist dataset CSV files (9 files)
+- Gemini API key 
 
 ## 🛠️ Quick Start
 
 ### 1. Clone and Setup
 ```bash
-# Navigate to project directory
-cd try1
-
 # Install dependencies
 pip install -r requirements.txt
 ```
@@ -41,30 +37,10 @@ pip install -r requirements.txt
 ### 2. Get Gemini API Key
 1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create a free API key
-3. Set environment variable:
-
-**Windows:**
+3. Create a .env file and add 
 ```cmd
 set GEMINI_API_KEY=your-api-key-here
 ```
-
-**Linux/Mac:**
-```bash
-export GEMINI_API_KEY='your-api-key-here'
-```
-
-### 3. Download Olist Dataset
-Download the Brazilian E-Commerce dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and place these 9 CSV files in the `data/` directory:
-
-- `olist_customers_dataset.csv`
-- `olist_geolocation_dataset.csv`
-- `olist_orders_dataset.csv`
-- `olist_order_items_dataset.csv`
-- `olist_order_payments_dataset.csv`
-- `olist_order_reviews_dataset.csv`
-- `olist_products_dataset.csv`
-- `olist_sellers_dataset.csv`
-- `product_category_name_translation.csv`
 
 ### 4. Start the Application
 ```bash
@@ -73,7 +49,7 @@ python start.py
 
 # Or manual startup
 python main.py
-```
+``` 
 
 ### 5. Open in Browser
 Navigate to [http://localhost:8000](http://localhost:8000)
@@ -119,32 +95,6 @@ orders ⟷ reviews
 - "Analyze the relationship between product price and review scores"
 - "Which geographic regions have the fastest delivery times?"
 
-## 🔧 Project Structure
-
-```
-try1/
-├── agent/
-│   ├── __init__.py
-│   └── orchestrator.py      # ReAct agent loop
-├── tools/
-│   ├── __init__.py
-│   ├── schema_tool.py       # Database schema management
-│   ├── query_tool.py        # SQL execution with validation
-│   ├── chart_tool.py        # Visualization generation
-│   └── memory_tool.py       # Session state management
-├── templates/
-│   └── index.html          # Web chat interface
-├── static/
-│   └── style.css           # Additional styling
-├── data/                   # CSV files (user provided)
-├── data_layer.py          # DuckDB integration
-├── config.py              # Configuration and security
-├── main.py                # FastAPI application
-├── start.py               # Startup script with checks
-├── test_chatbot.py        # Functionality tests
-└── requirements.txt       # Python dependencies
-```
-
 ## 🔒 Security Features
 
 - **SQL Injection Prevention**: Query validation and sanitization
@@ -153,19 +103,12 @@ try1/
 - **Input Sanitization**: Dangerous character removal
 - **Rate Limiting**: Configurable query limits per session
 
-## 🧪 Testing
+## 🧪 Logging
 
-Run comprehensive tests:
+set the TEST_FLAG in .env file
 ```bash
-python test_chatbot.py
+set TEST_FLAG=true
 ```
-
-Tests cover:
-- Data layer functionality
-- Tool operations
-- Security guardrails
-- Sample query execution
-- Chart generation
 
 ## ⚙️ Configuration
 
@@ -175,45 +118,12 @@ Key settings in `config.py`:
 - `MAX_SESSION_HISTORY = 10`: Queries remembered per session
 - `SUPPORTED_CHART_TYPES`: Available visualization types
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**"GEMINI_API_KEY not set"**
-- Ensure environment variable is properly set
-- Restart terminal after setting the variable
-
-**"Data directory not found"**
-- Create `data/` folder in project root
-- Download and place all 9 CSV files
-
-**"Failed to load CSV"**
-- Check file names match exactly
-- Ensure CSV files are not corrupted
-- Verify file permissions
-
-**"Query execution failed"**
-- Check if tables are loaded correctly
-- Verify query syntax in schema info
-- Review security guardrails
-
 ### Performance Tips
 - Use specific filters to reduce result size
 - Limit date ranges for time-based queries
 - Use LIMIT clause for large datasets
 - Group by categorical columns for aggregations
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for new functionality
-4. Ensure all tests pass
-5. Submit a pull request
-
-## 📄 License
-
-This project is open source and available under the MIT License.
 
 ## 🙏 Acknowledgments
 
