@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        .chat-container {
+            height: calc(100vh - 200px);
+        }
+        .message-bubble {
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .typing-indicator {
+            display: none;
+        }
+        .typing-indicator.show {
+            display: flex;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #9CA3AF;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .data-table {
+            font-size: 0.875rem;
+        }
+        .chart-container {
+            max-width: 100%;
+            overflow: hidden;
+        }
+    </style>
+    </style>
+</head>
+<body class="bg-[#0b1020] min-h-screen text-gray-200">
+    <div class="max-w-6xl mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="bg-[#121833] rounded-xl border border-white/5 shadow-lg shadow-black/20 p-5 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="h-9 w-9 rounded-lg bg-violet-600/20 text-violet-400 flex items-center justify-center mr-3">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-semibold text-white">AI Assistant</h1>
+                        <p class="text-sm text-gray-400">Your intelligent chat companion</p>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="clearBtn" class="px-3 py-2 bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-lg hover:bg-rose-500/30 transition-colors text-sm flex items-center">
+                        <i data-lucide="trash-2" class="w-4 h-4 mr-1.5"></i>
+                        Clear Chat
+                    </button>
+                    <button id="schemaBtn" class="px-3 py-2 bg-violet-500/20 text-violet-300 border border-violet-500/30 rounded-lg hover:bg-violet-500/30 transition-colors text-sm flex items-center">
+                        <i data-lucide="database" class="w-4 h-4 mr-1.5"></i>
+                        Dataset Schema
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="bg-[#0f1530] rounded-xl border border-white/5 shadow-lg shadow-black/20">
+            <!-- Chat Messages -->
+            <div id="chatContainer" class="chat-container overflow-y-auto p-6 space-y-4">
+                <!-- Welcome Section -->
+                <div class="flex justify-center">
+                    <div class="w-full md:w-3/4">
+                        <div class="bg-[#0f1530] border border-white/5 rounded-xl p-6 text-center">
+                            <div class="mx-auto h-12 w-12 rounded-lg bg-violet-600/20 text-violet-400 flex items-center justify-center mb-3">
+                                <i data-lucide="bot" class="w-6 h-6"></i>
+                            </div>
+                            <h2 class="text-white text-lg font-semibold">Welcome to AI Assistant</h2>
+                            <p class="text-gray-400 mt-1">Designed to help answer questions, provide information, and assist with various tasks.</p>
+                            <p class="text-gray-400">Get started by selecting an example below or type your own question.</p>
+
+                            <!-- Examples -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-5">
+                                <button class="example-btn flex items-start space-x-3 bg-[#11183a] hover:bg-[#141d45] border border-white/5 rounded-lg p-4 text-left transition-colors" data-prompt="Show revenue by state with a table and bar chart">
+                                    <div class="h-8 w-8 rounded-md bg-violet-600/20 text-violet-400 flex items-center justify-center">
+                                        <i data-lucide="workflow" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-white font-medium">Revenue by state</div>
+                                        <div class="text-xs text-gray-400">Show revenue by state with table + chart</div>
+                                    </div>
+                                </button>
+                                <button class="example-btn flex items-start space-x-3 bg-[#11183a] hover:bg-[#141d45] border border-white/5 rounded-lg p-4 text-left transition-colors" data-prompt="List top 5 product categories by total sales in a table">
+                                    <div class="h-8 w-8 rounded-md bg-sky-500/20 text-sky-300 flex items-center justify-center">
+                                        <i data-lucide="table" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-white font-medium">Top categories</div>
+                                        <div class="text-xs text-gray-400">Top 5 categories by sales (table)</div>
+                                    </div>
+                                </button>
+                                <button class="example-btn flex items-start space-x-3 bg-[#11183a] hover:bg-[#141d45] border border-white/5 rounded-lg p-4 text-left transition-colors" data-prompt="Create a monthly orders trend chart for the last 12 months">
+                                    <div class="h-8 w-8 rounded-md bg-blue-500/20 text-blue-300 flex items-center justify-center">
+                                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-white font-medium">Monthly trends</div>
+                                        <div class="text-xs text-gray-400">Orders trend (chart)</div>
+                                    </div>
+                                </button>
+                                <button class="example-btn flex items-start space-x-3 bg-[#11183a] hover:bg-[#141d45] border border-white/5 rounded-lg p-4 text-left transition-colors" data-prompt="Which sellers have the highest average review score and at least 200 orders?">
+                                    <div class="h-8 w-8 rounded-md bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                                        <i data-lucide="star" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm text-white font-medium">Top sellers by rating</div>
+                                        <div class="text-xs text-gray-400">High-rated sellers with volume</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typingIndicator" class="typing-indicator justify-start">
+                    <div class="message-bubble bg-white/5 border border-white/10 text-gray-300 rounded-lg p-4 flex items-center space-x-1">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <span class="ml-2 text-gray-400 text-sm">Assistant is thinking...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="border-t border-white/5 p-4 bg-[#0f1530] rounded-b-xl">
+                <div class="flex space-x-2 items-center">
+                    <input 
+                        type="text" 
+                        id="queryInput" 
+                        placeholder="Type your message here..."
+                        class="flex-1 px-4 py-2 bg-white/5 border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-600 placeholder:text-gray-400 text-white"
+                    >
+                    <button 
+                        id="sendBtn" 
+                        class="px-5 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors disabled:opacity-50"
+                    >
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schema Modal -->
+    <div id="schemaModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-[#0f1530] border border-white/10 text-gray-200 rounded-lg max-w-4xl w-full max-h-[80vh] overflow-hidden">
+                <div class="flex items-center justify-between p-6 border-b border-white/10">
+                    <h2 class="text-xl font-bold text-white">Database Schema</h2>
+                    <button id="closeSchemaBtn" class="text-gray-400 hover:text-gray-200">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <div id="schemaContent" class="p-6 overflow-y-auto max-h-[60vh]">
+                    Loading schema information...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let sessionId = null;
+        let isProcessing = false;
+
+        // DOM elements
+        const chatContainer = document.getElementById('chatContainer');
+        const queryInput = document.getElementById('queryInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const schemaBtn = document.getElementById('schemaBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const schemaModal = document.getElementById('schemaModal');
+        const closeSchemaBtn = document.getElementById('closeSchemaBtn');
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Event listeners
+        sendBtn.addEventListener('click', sendQuery);
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !isProcessing) {
+                sendQuery();
+            }
+        });
+        clearBtn.addEventListener('click', clearChat);
+        schemaBtn.addEventListener('click', showSchema);
+        closeSchemaBtn.addEventListener('click', () => {
+            schemaModal.classList.add('hidden');
+        });
+        // Example buttons
+        document.querySelectorAll('.example-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isProcessing) return;
+                queryInput.value = btn.getAttribute('data-prompt') || '';
+                sendQuery();
+            });
+        });
+
+        // Send query function
+        async function sendQuery() {
+            const query = queryInput.value.trim();
+            if (!query || isProcessing) return;
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            queryInput.disabled = true;
+
+            // Add user message
+            addMessage(query, 'user');
+            queryInput.value = '';
+
+            // Show typing indicator
+            typingIndicator.classList.add('show');
+            scrollToBottom();
+
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        session_id: sessionId
+                    })
+                });
+
+                const result = await response.json();
+                sessionId = result.session_id;
+
+                // Hide typing indicator
+                typingIndicator.classList.remove('show');
+
+                if (result.success) {
+                    addMessage(result.response, 'assistant');
+                } else {
+                    addMessage({ message: `Error: ${result.error}` }, 'assistant', true);
+                }
+
+            } catch (error) {
+                typingIndicator.classList.remove('show');
+                addMessage({ message: `Network error: ${error.message}` }, 'assistant', true);
+            }
+
+            isProcessing = false;
+            sendBtn.disabled = false;
+            queryInput.disabled = false;
+            queryInput.focus();
+        }
+
+        // Add message to chat
+        function addMessage(content, sender, isError = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const bubbleDiv = document.createElement('div');
+            let bubbleClasses = '';
+            if (sender === 'user') {
+                bubbleClasses = 'message-bubble rounded-3xl px-4 py-2 bg-gradient-to-r from-sky-500 to-violet-600 text-white shadow-lg';
+            } else if (isError) {
+                bubbleClasses = 'message-bubble rounded-lg p-4 border bg-rose-500/10 text-rose-300 border-rose-500/20';
+            } else {
+                bubbleClasses = 'message-bubble rounded-lg p-4 border bg-white/5 text-gray-200 border-white/10';
+            }
+            bubbleDiv.className = bubbleClasses;
+
+            if (sender === 'user') {
+                bubbleDiv.innerHTML = `
+                    <p class="leading-relaxed">${content}</p>
+                `;
+            } else {
+                bubbleDiv.innerHTML = createAssistantMessage(content, isError);
+            }
+
+            messageDiv.appendChild(bubbleDiv);
+            chatContainer.insertBefore(messageDiv, typingIndicator);
+            
+            // Re-create icons for new content
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        // Create assistant message HTML
+        function createAssistantMessage(response, isError) {
+            if (isError) {
+                return `
+                    <div class="flex items-center mb-2">
+                        <i data-lucide="alert-circle" class="w-5 h-5 mr-2"></i>
+                        <span class="font-medium text-rose-300">Error</span>
+                    </div>
+                    <p>${response.message}</p>
+                `;
+            }
+
+            let html = `
+                <div class="flex items-center mb-2">
+                    <i data-lucide="bot" class="w-5 h-5 mr-2"></i>
+                    <span class="font-medium">Assistant</span>
+                </div>
+                <p class="mb-3">${response.message}</p>
+            `;
+
+            // Add data table if available
+            if (response.data && response.data.preview) {
+                html += createDataTable(response.data);
+            }
+
+            // Add chart if available
+            if (response.chart) {
+                html += createChart(response.chart);
+            }
+
+            return html;
+        }
+
+        // Create data table HTML
+        function createDataTable(data) {
+            if (!data.preview || data.preview.length === 0) return '';
+            const sectionId = `table_${Math.random().toString(36).slice(2)}`;
+
+            let html = `
+                <div class="mt-4">
+                    <button class="collapsible w-full flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-left hover:bg-white/10 transition-colors" data-target="${sectionId}">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="table" class="w-4 h-4 text-gray-300"></i>
+                            <h4 class="font-medium text-white">Table</h4>
+                            <span class="text-xs text-gray-400">(${data.preview.length} rows × ${data.columns.length} cols, ${data.total_rows} total rows)</span>
+                        </div>
+                        <i data-lucide="chevron-down" class="chevron w-4 h-4 text-gray-400 transition-transform"></i>
+                    </button>
+                    <div id="${sectionId}" class="mt-2 hidden">
+                        <div class="overflow-x-auto">
+                        <table class="data-table w-full border border-white/10 rounded">
+                            <thead class="bg-white/5">
+                                <tr>
+            `;
+
+            // Table headers
+            data.columns.forEach(col => {
+                html += `<th class="px-3 py-2 text-left border-b border-white/10 text-gray-300">${col}</th>`;
+            });
+
+            html += `
+                                </tr>
+                            </thead>
+                            <tbody class="text-gray-200">
+            `;
+
+            // Table rows
+            data.preview.forEach(row => {
+                html += '<tr class="hover:bg-white/5">';
+                row.forEach(cell => {
+                    const cellValue = cell === null ? 'NULL' : String(cell);
+                    html += `<td class="px-3 py-2 border-b border-white/10">${cellValue}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += `
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        // Create chart HTML
+        function createChart(chart) {
+            const sectionId = `chart_${Math.random().toString(36).slice(2)}`;
+            return `
+                <div class="mt-4">
+                    <button class="collapsible w-full flex items-center justify-between bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-left hover:bg-white/10 transition-colors" data-target="${sectionId}">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-gray-300"></i>
+                            <h4 class="font-medium text-white">Chart Visualization</h4>
+                            <span class="text-xs text-gray-400">${chart.caption || ''}</span>
+                        </div>
+                        <i data-lucide="chevron-down" class="chevron w-4 h-4 text-gray-400 transition-transform"></i>
+                    </button>
+                    <div id="${sectionId}" class="mt-2 hidden">
+                        <div class="chart-container bg-white/5 border border-white/10 rounded-lg p-4">
+                        <img src="data:image/png;base64,${chart.image_base64}" 
+                             alt="${chart.caption}" 
+                             class="w-full h-auto">
+                        <p class="text-sm text-gray-400 mt-2">${chart.caption}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Collapsible toggles (event delegation)
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.collapsible');
+            if (!btn) return;
+            const targetId = btn.getAttribute('data-target');
+            const content = document.getElementById(targetId);
+            if (!content) return;
+            content.classList.toggle('hidden');
+            const icon = btn.querySelector('.chevron');
+            if (icon) icon.classList.toggle('rotate-180');
+        });
+        // Clear chat function
+        async function clearChat() {
+            if (sessionId) {
+                try {
+                    await fetch(`/session/${sessionId}`, { method: 'DELETE' });
+                } catch (error) {
+                    console.error('Error clearing session:', error);
+                }
+            }
+
+            // Clear UI
+            const messages = chatContainer.querySelectorAll('div:not(#typingIndicator)');
+            messages.forEach((msg, index) => {
+                if (index > 0) { // Keep welcome message
+                    msg.remove();
+                }
+            });
+
+            sessionId = null;
+            queryInput.value = '';
+            queryInput.disabled = false;
+            sendBtn.disabled = false;
+            chatContainer.scrollTop = 0;
+            queryInput.focus();
+        }
+
+        // Show schema function
+        async function showSchema() {
+            schemaModal.classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/schema');
+                const result = await response.json();
+                
+                if (result.success) {
+                    displaySchema(result.schema);
+                } else {
+                    document.getElementById('schemaContent').innerHTML = 'Error loading schema information.';
+                }
+            } catch (error) {
+                document.getElementById('schemaContent').innerHTML = `Error: ${error.message}`;
+            }
+        }
+
+        // Display schema information
+        function displaySchema(schema) {
+            let html = '<div class="space-y-6 text-gray-200">';
+            
+            Object.entries(schema.tables).forEach(([tableName, tableInfo]) => {
+                html += `
+                    <div class="border border-white/10 rounded-lg p-4 bg-white/5">
+                        <h3 class="font-bold text-lg mb-2 text-white">${tableName}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-medium mb-2 text-white">Columns:</h4>
+                                <ul class="text-sm space-y-1">
+                `;
+                
+                tableInfo.columns.forEach((col, index) => {
+                    const type = tableInfo.types[index];
+                    html += `<li><code class="bg-white/10 text-gray-200 px-1 rounded">${col}</code> <span class="text-gray-400">(${type})</span></li>`;
+                });
+                
+                html += `
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-medium mb-2 text-white">Sample Data:</h4>
+                                <div class="text-sm">
+                `;
+                
+                if (tableInfo.sample_data && tableInfo.sample_data.length > 0) {
+                    html += '<div class="overflow-x-auto"><table class="w-full border border-white/10 text-xs text-gray-200">';
+                    
+                    // Headers
+                    html += '<thead class="bg-white/10 text-gray-300"><tr>';
+                    tableInfo.sample_columns.forEach(col => {
+                        html += `<th class="px-2 py-1 border border-white/10 text-left">${col}</th>`;
+                    });
+                    html += '</tr></thead><tbody>';
+                    
+                    // Sample rows (limit to 2)
+                    tableInfo.sample_data.slice(0, 2).forEach(row => {
+                        html += '<tr>';
+                        row.forEach(cell => {
+                            const cellValue = cell === null ? 'NULL' : String(cell).substring(0, 20);
+                            html += `<td class="px-2 py-1 border border-white/10">${cellValue}</td>`;
+                        });
+                        html += '</tr>';
+                    });
+                    
+                    html += '</tbody></table></div>';
+                } else {
+                    html += '<p class="text-gray-400">No sample data available</p>';
+                }
+                
+                html += `
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            document.getElementById('schemaContent').innerHTML = html;
+        }
+
+        // Scroll to bottom function
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Focus input on load
+        queryInput.focus();
+    </script>
+</body>
+</html>

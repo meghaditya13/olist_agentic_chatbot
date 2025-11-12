@@ -1,0 +1,7 @@
+agent/__pycache__/
+__pycache__/
+tools/__pycache__/
+data/
+.env
+testing/
+random/
