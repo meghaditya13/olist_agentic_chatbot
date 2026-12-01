@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import logging
-from pathlib import Path
 from threading import Timer
 from typing import Optional
 
@@ -12,29 +11,16 @@ import duckdb
 import pandas as pd
 import plotly.express as px
 
+from app.dataset import CSV_TABLES, DATA_DIR
 from app.llm import ChartSpec
 
 logger = logging.getLogger(__name__)
 
-_DATA_DIR = Path(__file__).parent.parent / "data"
-
-_CSV_TABLES: dict[str, str] = {
-    "customers": "olist_customers_dataset.csv",
-    "geolocation": "olist_geolocation_dataset.csv",
-    "orders": "olist_orders_dataset.csv",
-    "order_items": "olist_order_items_dataset.csv",
-    "order_payments": "olist_order_payments_dataset.csv",
-    "order_reviews": "olist_order_reviews_dataset.csv",
-    "products": "olist_products_dataset.csv",
-    "sellers": "olist_sellers_dataset.csv",
-    "product_category_name_translation": "product_category_name_translation.csv",
-}
-
 
 def _build_connection() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(database=":memory:", read_only=False)
-    for table_name, csv_filename in _CSV_TABLES.items():
-        csv_path = _DATA_DIR / csv_filename
+    for table_name, csv_filename in CSV_TABLES.items():
+        csv_path = DATA_DIR / csv_filename
         con.execute(
             f"CREATE TABLE {table_name} AS SELECT * FROM read_csv_auto('{csv_path.as_posix()}')"
         )

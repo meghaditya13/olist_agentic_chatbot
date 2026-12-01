@@ -9,3 +9,4 @@ langgraph>=0.2
 sqlglot>=23
 pydantic>=2.0.0
 gdown
+python-dotenv>=1.0

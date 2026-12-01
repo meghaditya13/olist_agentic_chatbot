@@ -40,32 +40,33 @@ def check_dependencies():
     return True
 
 
-def download_from_drive(url, output="data.zip"):
-    if not os.path.exists(output):
-        import gdown
-
-        print("📦 Downloading dataset from Google Drive...")
-        gdown.download(url, output, quiet=False)
-        print("✅ Download complete.")
-
-    print("📂 Extracting...")
-    with zipfile.ZipFile(output, "r") as zip_ref:
-        zip_ref.extractall("data")
-    
-    os.remove(output)
-    return True
-
-
 def check_data_files():
-    """Check if CSV data files exist"""
-    data_dir = Path("data")
-    
-    if not data_dir.exists():
-        print(f"❌ Data directory '{data_dir}' not found")
-        google_drive_url = "https://drive.google.com/file/d/1-ZNLwzcdOHYnlprCJlwWroxUSwx2OigZ/view?usp=sharing"
-        download_from_drive(google_drive_url)
-        return True
-    
+    from app.dataset import CSV_TABLES, DATA_DIR
+    from tempfile import TemporaryDirectory
+    from shutil import copyfileobj
+
+    missing = [name for name in CSV_TABLES.values() if not (DATA_DIR / name).is_file()]
+    if missing:
+        import gdown
+        from dotenv import load_dotenv
+
+        load_dotenv(Path(__file__).resolve().with_name(".env"))
+        url = os.environ.get("OLIST_DATASET_URL")
+        if not url:
+            raise RuntimeError("Set OLIST_DATASET_URL to the Google Drive dataset download URL.")
+
+        DATA_DIR.mkdir(exist_ok=True)
+        with TemporaryDirectory(dir=DATA_DIR) as staging:
+            archive = Path(staging) / "olist.zip"
+            gdown.download(url=url, output=str(archive))
+            with zipfile.ZipFile(archive) as bundle:
+                members = {Path(item.filename).name: item for item in bundle.infolist()}
+                for name in missing:
+                    with bundle.open(members[name]) as source, (Path(staging) / name).open("wb") as target:
+                        copyfileobj(source, target)
+            for name in missing:
+                (Path(staging) / name).replace(DATA_DIR / name)
+    print("All 9 Olist CSVs are present.")
     return True
 
 
@@ -143,4 +144,7 @@ if __name__ == "__main__":
             python = project_dir / directory / interpreter
             if python.is_file():
                 sys.exit(subprocess.call([str(python), str(project_dir / "start.py"), *sys.argv[1:]]))
-    main()
+    if sys.argv[1:] == ["--prepare-data"]:
+        check_data_files()
+    else:
+        main()
