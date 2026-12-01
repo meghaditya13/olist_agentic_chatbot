@@ -178,7 +178,7 @@
 
     <script>
         // Global variables
-        let sessionId = null;
+        let sessionId = crypto.randomUUID();
         let isProcessing = false;
 
         // DOM elements
@@ -233,28 +233,24 @@
             scrollToBottom();
 
             try {
-                const response = await fetch('/query', {
+                const response = await fetch('/chat', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        query: query,
+                        message: query,
                         session_id: sessionId
                     })
                 });
 
                 const result = await response.json();
-                sessionId = result.session_id;
 
                 // Hide typing indicator
                 typingIndicator.classList.remove('show');
 
-                if (result.success) {
-                    addMessage(result.response, 'assistant');
-                } else {
-                    addMessage({ message: `Error: ${result.error}` }, 'assistant', true);
-                }
+                const isError = result.type === 'error';
+                addMessage(result, 'assistant', isError);
 
             } catch (error) {
                 typingIndicator.classList.remove('show');

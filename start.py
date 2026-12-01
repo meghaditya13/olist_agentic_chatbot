@@ -4,16 +4,15 @@ import os
 import sys
 import subprocess
 import zipfile
-import gdown
 from pathlib import Path
 
 def check_python_version():
     """Check if Python version is compatible"""
-    if sys.version_info < (3, 8):
-        print("❌ Python 3.8 or higher is required")
+    if sys.version_info < (3, 11):
+        print("❌ Python 3.11 or higher is required")
         print(f"Current version: {sys.version}")
         return False
-    print(f"✓ Python version: {sys.version.split()[0]}")
+    print(f"✓ Python {sys.version.split()[0]} ({sys.executable})")
     return True
 
 def check_dependencies():
@@ -43,6 +42,8 @@ def check_dependencies():
 
 def download_from_drive(url, output="data.zip"):
     if not os.path.exists(output):
+        import gdown
+
         print("📦 Downloading dataset from Google Drive...")
         gdown.download(url, output, quiet=False)
         print("✅ Download complete.")
@@ -59,18 +60,6 @@ def check_data_files():
     """Check if CSV data files exist"""
     data_dir = Path("data")
     
-    required_files = [
-        'olist_customers_dataset.csv',
-        'olist_geolocation_dataset.csv',
-        'olist_orders_dataset.csv',
-        'olist_order_items_dataset.csv',
-        'olist_order_payments_dataset.csv',
-        'olist_order_reviews_dataset.csv',
-        'olist_products_dataset.csv',
-        'olist_sellers_dataset.csv',
-        'product_category_name_translation.csv'
-    ]
-    
     if not data_dir.exists():
         print(f"❌ Data directory '{data_dir}' not found")
         google_drive_url = "https://drive.google.com/file/d/1-ZNLwzcdOHYnlprCJlwWroxUSwx2OigZ/view?usp=sharing"
@@ -78,20 +67,7 @@ def check_data_files():
         return True
     
     return True
-  #  missing_files = []
- #   for file in required_files:
- #       file_path = data_dir / file
- #       if file_path.exists():
- #           print(f"✓ {file}")
- #       else:
- #           missing_files.append(file)
- #           print(f"❌ {file}")
-    
-#    if missing_files:
-#        print(f"\nMissing data files: {len(missing_files)}")
-#        print("Please download the Olist dataset and place CSV files in the 'data' directory")
-#        return False
-#    
+
 
 def check_api_key():
     """Check if Gemini API key is set"""
@@ -108,31 +84,6 @@ def check_api_key():
     print("✓ GEMINI_API_KEY is set")
     return True
 
-def run_tests():
-    """Run basic functionality tests"""
-    print("\nRunning basic tests...")
-    
-    try:
-        result = subprocess.run([sys.executable, "test_chatbot.py"], 
-                              capture_output=True, text=True, timeout=60)
-        
-        if result.returncode == 0:
-            print("✓ Basic tests passed")
-            return True
-        else:
-            print("❌ Some tests failed")
-            print("Test output:", result.stdout)
-            if result.stderr:
-                print("Errors:", result.stderr)
-            return False
-    
-    except subprocess.TimeoutExpired:
-        print("❌ Tests timed out")
-        return False
-    except Exception as e:
-        print(f"❌ Error running tests: {e}")
-        return False
-
 def start_application():
     """Start the FastAPI application"""
     print("\n🚀 Starting Olist Chatbot...")
@@ -142,7 +93,7 @@ def start_application():
     try:
         subprocess.run([
             sys.executable, "-m", "uvicorn", 
-            "main:app", 
+            "app.main:app",
             "--host", "0.0.0.0", 
             "--port", "8000", 
             "--reload"
@@ -180,16 +131,16 @@ def main():
     
     print("\n✅ All system checks passed!")
     
-    # Ask user if they want to run tests
-#    response = input("\nRun functionality tests? (y/n): ").lower().strip()
-#    if response == 'y':
-#       if not run_tests():
-#           response = input("\nSome tests failed. Continue anyway? (y/n): ").lower().strip()
-#            if response != 'y':
-#                return
-    
-    # Start the application
     start_application()
 
 if __name__ == "__main__":
+    # A plain PowerShell prompt may resolve python to the system installation.
+    # Select the project's dependencies before importing any third-party module.
+    if sys.prefix == sys.base_prefix:
+        project_dir = Path(__file__).resolve().parent
+        interpreter = Path("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        for directory in ("venv", ".venv"):
+            python = project_dir / directory / interpreter
+            if python.is_file():
+                sys.exit(subprocess.call([str(python), str(project_dir / "start.py"), *sys.argv[1:]]))
     main()

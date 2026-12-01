@@ -4,10 +4,8 @@ duckdb>=0.9.0
 pandas>=2.0.0
 plotly>=5.15.0
 kaleido>=0.2.1
-google-generativeai>=0.3.0
+google-genai>=3.6.1
+langgraph>=0.2
+sqlglot>=23
 pydantic>=2.0.0
-python-multipart>=0.0.6
-jinja2>=3.1.0
-aiofiles>=23.0.0
-python-dotenv>=1.0.0
 gdown

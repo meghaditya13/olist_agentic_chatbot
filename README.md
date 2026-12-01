@@ -1,6 +1,6 @@
 # Olist Agentic Data Chatbot
 
-An intelligent chatbot that answers computational queries across Olist's 9 relational CSV datasets using natural language. Built with ReAct agent architecture, DuckDB, and Gemini AI.
+An intelligent chatbot that answers computational queries across Olist's 9 relational CSV datasets using natural language. Built with LangGraph, DuckDB, and Gemini AI.
 
 ## 🚀 Features
 
@@ -8,22 +8,22 @@ An intelligent chatbot that answers computational queries across Olist's 9 relat
 - **Multi-table Analytics**: Performs joins, filters, aggregations across all 9 CSV files
 - **Interactive Charts**: Generates visualizations (line, bar, histogram, pie, scatter) on request
 - **Session Memory**: Remembers context within the same chat session for follow-up queries
-- **ReAct Agent Loop**: Intelligent planning and execution with validation (max 4 steps)
+- **LangGraph workflow**: Plans and validates SQL, repairs failed queries, and optionally generates charts and summaries
 - **Security Guardrails**: SQL injection prevention and query validation
 - **Modern Web UI**: Beautiful, responsive chat interface with TailwindCSS
 
 ## 🏗️ Architecture
 
-- **Orchestrator**: ReAct-style agent loop (interpret → plan → validate → execute → verify → respond)
-- **LLM Brain**: Gemini Flash 2.5 for intent parsing and response generation
-- **Tools**: Schema, Query, Chart, and Memory tools with function calling
-- **Data Layer**: DuckDB for efficient relational operations on CSV files
+- **Orchestrator**: LangGraph workflow in `app/graph.py`
+- **LLM Brain**: Gemini 3.5 Flash-Lite by default. Set `GEMINI_MODEL` to override
+- **Tools**: A structured Gemini plan drives SQL validation, DuckDB execution and optional Plotly charts
+- **Data Layer**: Each server process loads all nine CSVs into in-memory DuckDB tables at startup. Restart the process after updating a CSV.
 - **Interface**: FastAPI web application with real-time chat UI
 - **Guardrails**: Security validation, performance limits, and error handling
 
 ## 📋 Prerequisites
 
-- Python 3.8 or higher
+- Python 3.11 or higher
 - Gemini API key 
 
 ## 🛠️ Quick Start
@@ -37,9 +37,9 @@ pip install -r requirements.txt
 ### 2. Get Gemini API Key
 1. Visit [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Create a free API key
-3. Create a .env file and add 
-```cmd
-set GEMINI_API_KEY=your-api-key-here
+3. Set the key in the PowerShell session that starts the app.
+```powershell
+$env:GEMINI_API_KEY = 'your-api-key-here'
 ```
 
 ### 4. Start the Application
@@ -48,7 +48,7 @@ set GEMINI_API_KEY=your-api-key-here
 python start.py
 
 # Or manual startup
-python main.py
+python -m uvicorn app.main:app
 ``` 
 
 ### 5. Open in Browser
@@ -95,35 +95,11 @@ orders ⟷ reviews
 - "Analyze the relationship between product price and review scores"
 - "Which geographic regions have the fastest delivery times?"
 
-## 🔒 Security Features
+## Runtime behavior
 
-- **SQL Injection Prevention**: Query validation and sanitization
-- **Allowed Operations**: Only SELECT and WITH statements permitted
-- **Resource Limits**: Row limits, query complexity scoring
-- **Input Sanitization**: Dangerous character removal
-- **Rate Limiting**: Configurable query limits per session
+The planner receives the schema and up to six recent turns. The graph validates generated SQL before execution and allows up to two repair calls. Queries without an explicit limit receive a default limit of 500 rows on top-level SELECT statements.
 
-## 🧪 Logging
-
-set the TEST_FLAG in .env file
-```bash
-set TEST_FLAG=true
-```
-
-## ⚙️ Configuration
-
-Key settings in `config.py`:
-- `MAX_QUERY_ROWS = 1000`: Maximum rows returned
-- `MAX_CHART_POINTS = 500`: Chart data point limit
-- `MAX_SESSION_HISTORY = 10`: Queries remembered per session
-- `SUPPORTED_CHART_TYPES`: Available visualization types
-
-### Performance Tips
-- Use specific filters to reduce result size
-- Limit date ranges for time-based queries
-- Use LIMIT clause for large datasets
-- Group by categorical columns for aggregations
-
+The server logs elapsed time for each chat turn. A turn has a 30-second deadline. DuckDB interrupts individual queries after 15 seconds. Optional summaries have a six-second budget and can run alongside chart rendering.
 
 ## 🙏 Acknowledgments
 
